@@ -35,4 +35,7 @@ if test $status -ne 0
     return 1
 end
 echo "$img" > ~/.cache/wallpaper-current
+set -l hist ~/.cache/wallpaper-history
+set -l old (grep -vxF -- "$img" $hist 2>/dev/null)
+printf '%s\n' "$img" $old | head -n 20 > $hist
 notify-send "Wallpaper" "Set "(path basename "$img")

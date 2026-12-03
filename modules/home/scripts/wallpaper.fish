@@ -28,4 +28,8 @@ if test $status -ne 0
     exit 1
 end
 echo "$img" > ~/.cache/wallpaper-current
+# Remember the last wallpapers for nixrice-center (newest first, deduped).
+set -l hist ~/.cache/wallpaper-history
+set -l old (grep -vxF -- "$img" $hist 2>/dev/null)
+printf '%s\n' "$img" $old | head -n 20 > $hist
 notify-send "Wallpaper" "Set "(path basename "$img")

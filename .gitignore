@@ -6,3 +6,6 @@ result-*
 archive/
 *.zip
 docs/
+
+__pycache__/
+*.pyc

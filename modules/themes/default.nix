@@ -5,7 +5,10 @@
 #
 # Single source of truth per file (decision #43 style): the ashell config is
 # OWNED HERE (template) — bar.nix must not write config.toml.
-{ lib, pkgs, ... }: {
+{ lib, pkgs, ... }:
+let
+  custom = import ../../packages { inherit pkgs; };
+in {
   imports = [ ./mpvpaper.nix ];
 
   # Include the theme-owned rule sidecar without editing niri-config.kdl.
@@ -18,6 +21,20 @@
     include "/etc/niri/widgets.kdl"
   '');
   environment.etc."niri/widgets.kdl".source = ./widgets.kdl;
+
+  # Our own popup + the bar clock producer (ashell custom module).
+  environment.systemPackages = [
+    custom.nixrice-center
+    (pkgs.writeShellScriptBin "nixrice-clock" ''
+      while true; do
+        printf '{"text":"%s","alt":"","tooltip":"%s"}\n' \
+          "$(date +'%H:%M')" \
+          "$(date +'%d.%m.%Y · nixrice-center')"
+        sleep 10
+      done
+    '')
+  ];
+
   home-manager.users.loki.home.packages = [ pkgs.peaclock ];
   home-manager.users.loki.programs.fish.functions.wallpaper = {
     description = "Set image or video wallpaper and regenerate the color scheme";

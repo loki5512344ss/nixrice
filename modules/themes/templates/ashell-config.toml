@@ -5,13 +5,18 @@
 position = "Top"
 
 [modules]
-left = ["Workspaces"]
-center = ["WindowTitle"]
-right = ["Tempo", "Settings"]
+left = ["Workspaces", "SystemInfo", "Settings"]
+center = ["Clock"]
+right = ["MediaPlayer", "Tray"]
 
 [appearance]
 font_name = "FiraCode Nerd Font"
 text_color = "{{colors.on_surface.default.hex}}"
+workspace_colors = [
+    "{{colors.primary.default.hex}}",
+    "{{colors.secondary.default.hex}}",
+    "{{colors.tertiary.default.hex}}",
+]
 
 [appearance.bar]
 surface = "solid"
@@ -40,9 +45,61 @@ text = "{{colors.on_tertiary_container.default.hex}}"
 base = "{{colors.error.default.hex}}"
 text = "{{colors.on_error.default.hex}}"
 
-[appearance.modules]
-workspace_colors = [
-    "{{colors.primary.default.hex}}",
-    "{{colors.secondary.default.hex}}",
-    "{{colors.tertiary.default.hex}}",
-]
+# Clock: our own button (listen_cmd prints the time, click opens nixrice-center).
+[[CustomModule]]
+name = "Clock"
+type = "Button"
+command = "nixrice-center"
+listen_cmd = "nixrice-clock"
+
+[system_info]
+indicators = ["Cpu", "Memory", "Temperature"]
+interval = 2
+
+[system_info.cpu]
+warn_threshold = 60
+alert_threshold = 85
+
+[system_info.memory]
+warn_threshold = 70
+alert_threshold = 88
+
+[system_info.temperature]
+sensor = "Cpu"
+units = "Celsius"
+
+[media_player]
+indicator_format = "IconAndText"
+indicator_fields = ["Artist", "Title"]
+max_text_length = 28
+
+[settings]
+lock_cmd = "pidof swaylock || swaylock"
+audio_sinks_more_cmd = "pavucontrol -t 3"
+audio_sources_more_cmd = "pavucontrol -t 4"
+wifi_more_cmd = "nm-connection-editor"
+battery_format = "IconAndPercentage"
+
+[[settings.CustomButton]]
+name = "Wallpapers"
+icon = "\uF03E"
+command = "nixrice-center --tab wallpapers"
+tooltip = "Обои, погода, музыка"
+
+[[settings.CustomButton]]
+name = "Terminal"
+icon = "\uF120"
+command = "foot"
+tooltip = "Терминал"
+
+[[settings.CustomButton]]
+name = "Monitor"
+icon = "\uF201"
+command = "foot --title=btop-widget -- btop"
+tooltip = "btop"
+
+[[settings.CustomButton]]
+name = "Lock"
+icon = "\uF023"
+command = "swaylock -f"
+tooltip = "Заблокировать"

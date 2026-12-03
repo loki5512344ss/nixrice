@@ -1,0 +1,97 @@
+window.center-window,
+window.center-window .background {
+  background-color: transparent;
+}
+
+.center-root {
+  background-color: @window_bg_color;
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.clock {
+  font-size: 48px;
+  font-weight: 300;
+}
+
+.date {
+  font-size: 13px;
+}
+
+.dim {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.section {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.temp {
+  font-size: 36px;
+  font-weight: 500;
+}
+
+.weather-icon {
+  font-size: 42px;
+}
+
+.card {
+  background-color: alpha(@window_fg_color, 0.07);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.track {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.lyrics {
+  font-size: 13px;
+}
+
+.thumb {
+  padding: 0;
+}
+
+.preview {
+  border-radius: 14px;
+}
+
+.calendar-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calendar-head {
+  font-size: 11px;
+  opacity: 0.55;
+}
+
+.calendar-day {
+  font-size: 12px;
+  padding: 1px;
+}
+
+.calendar-nav {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+}
+
+.today {
+  background-color: @accent_color;
+  color: @accent_fg_color;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
