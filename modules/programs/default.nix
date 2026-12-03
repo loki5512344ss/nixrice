@@ -1,7 +1,10 @@
 # Software stack entry point: services + system-level programs.
 # Packages live in cli.nix (terminal), gui.nix (graphical), dev.nix (toolchains).
 # Inventory with verdicts: docs/SOFTWARE.md
-{ pkgs, ... }: {
+{ pkgs, ... }:
+let
+  custom = import ../../packages { inherit pkgs; };
+in {
   imports = [
     ./cli.nix
     ./gui.nix
@@ -61,5 +64,6 @@
     noto-fonts-cjk-sans # CJK: китайские/японские/корейские иероглифы
     material-symbols
     liberation_ttf
+    custom.readex-pro
   ];
 }

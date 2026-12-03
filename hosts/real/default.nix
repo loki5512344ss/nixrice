@@ -10,6 +10,7 @@
     ../../modules/desktop/security/portals.nix
     ../../modules/desktop/security/polkit.nix
     ../../modules/themes
+    ../../modules/themes/gc.nix
     ../../modules/programs
     ../../modules/home
   ];

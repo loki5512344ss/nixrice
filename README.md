@@ -1,41 +1,62 @@
-# nixrice — NixOS конфиг + райс
+# nixrice
 
-Декларативный NixOS-конфиг с райсом на niri. Один флейк — два таргета: тест-VM и реальное железо (NVIDIA RTX 2060 SUPER).
+Personal NixOS configuration and rice: **niri** compositor, **ashell** bar, fish shell,
+wallpaper-driven theming (matugen). Two hosts: a test VM and one real desktop.
 
-Рабочие доки (дизайн, решения, инвентарь, план) лежат локально в `docs/` — в git не входят.
+> These dotfiles are made for **my** machine. I publish them as a reference, not as a
+> ready-to-use distribution. If you want to install them, read the compatibility notes
+> below and expect to edit `hardware-configuration.nix`, the hostname and the users.
 
-## Структура
+## Hardware / assumptions
+
+- NVIDIA RTX 2060 SUPER (Turing) with the **proprietary** driver `590.48.01`
+  (`hardware.nvidia.open = false`) plus a VRAM fix for niri
+- 1920x1080 display, qwerty us/ru layouts
+- fish as login shell, no flatpak, native packages only
+
+If your GPU, disk layout or init differs, adjust `hosts/real/` first.
+
+## Layout
 
 ```
-/storage/nixrice/
-├── ref/            # библиотека референсов (24 репо, gitignored)
-├── flake.nix       # входная точка: nixosConfigurations.vm / real
-├── hosts/
-│   ├── vm/         # virtio, тест-окружение, tiny-skia fallback
-│   └── real/       # NVIDIA RTX 2060 SUPER (проприетарный драйвер + VRAM-фикс) — запланирован (Task 7)
-├── modules/
-│   ├── desktop/    # niri, ashell, fuzzel, локскрин, порталы, анимации
-│   ├── themes/     # свитчер тем (matugen: палитры, стили, обои-паки) — запланирован (Task 6)
-│   ├── programs/   # софт по категориям (см. SOFTWARE.md) — запланирован (Task 5)
-│   └── home/       # home-manager: shell, git, бинды, dotfiles
-├── install.sh      # установка/применение конфига: ./install.sh [--iso] [vm|real]
-└── wallpapers/     # запланировано (Task 6)
+flake.nix            # nixosConfigurations.vm / real
+hosts/vm/            # test VM (virtio, no GPU passthrough)
+hosts/real/          # real machine (NVIDIA)
+modules/
+  desktop/           # niri, ashell, fuzzel, sddm, lock, portals
+  themes/            # matugen: palette -> ashell/foot/fuzzel/gtk/fastfetch, mpvpaper
+  programs/          # software stack by category
+  home/              # home-manager: fish, git, scripts, dotfiles
+packages/            # packages missing from nixpkgs (spotifast, Readex Pro)
+wallpapers/          # shipped wallpapers + logo
+install.sh           # apply config, or install from the ISO
 ```
 
-## Обновление системы (fish-функции)
-- `update` — обновить `flake.lock` + пересобрать и применить (`nixos-rebuild switch`)
-- `update-flake` — только обновить `flake.lock`, без пересборки
+## Usage
 
-## Установка
-- на готовой NixOS: `./install.sh` (хост vm/real определяется по hostname, можно задать аргументом)
-- с установочного ISO: раскладить диск, положить свой `hardware-configuration.nix`, затем `./install.sh --iso`
+```sh
+# on an existing NixOS with flakes enabled
+sudo ./install.sh                 # host detected by hostname (vm|real)
+sudo ./install.sh real            # or force a host
 
-> Статус: готов скелет флейка + VM-сессия (niri, sddm, fish, бар, локскрин, порталы, бинды). Tasks 5–7 — софт, темы, real-хост. Прогресс — чекбоксы в `docs/flake-vm-plan.md`.
+# from the installation ISO
+# 1. partition + mount your disks
+# 2. generate hardware-configuration.nix -> hosts/real/
+# 3. sudo ./install.sh --iso
+```
 
-## Ключевые решения
-- Композитор: **niri**, бар: **ashell** (Rust/iced — уведомления+OSD+tray+panel из коробки; fallback-бара нет — правило «без клонов»)
-- Нативный стек (Rust/C), **без flatpak**, без web-движков в системных компонентах
-- NVIDIA: проприетарный драйвер (mkDriver 590.48.01, №51) + фикс VRAM-утечки niri (GLvIdHeapReuseRatio=0)
-- SSD (nvme) = система + nix store с auto-gc; HDD (/storage) = VM, обои, Steam, медиа
-- Shell: **fish full** (login + скрипты), zsh убран; Telegram: AyuGram
-- Свитчер тем: matugen + stylix референс, свои палитры/обои-паки хоткеем
+Fish helpers after install:
+
+- `update` — `nix flake update` + `nixos-rebuild switch`
+- `update-flake` — update `flake.lock` only
+
+Keybinds: `Mod+Return` terminal, `Mod+D` launcher, `Mod+W` firefox,
+`Mod+T` wallpaper picker (repaints the whole system palette), `Mod+Slash` hotkey overlay.
+
+## Notes
+
+- Wallpaper theming regenerates ashell/foot/fuzzel/GTK/fastfetch colors with matugen.
+- The VM host is for testing only: SSH and password login are enabled there.
+- Everything is declarative; no manual dotfile copying.
+
+No support, no warranty — use at your own risk.

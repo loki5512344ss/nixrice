@@ -1,7 +1,13 @@
 # Graphical applications: file manager, office, viewers, messengers, themes.
 # Terminal tools -> cli.nix, toolchains -> dev.nix.
-{ pkgs, ... }: {
+{ pkgs, ... }:
+let
+  custom = import ../../packages { inherit pkgs; };
+in {
   environment.systemPackages = with pkgs; [
+    # --- music streaming (not in nixpkgs, ./packages)
+    custom.spotifast
+
     # --- files / documents
     kdePackages.dolphin
     libreoffice-fresh
