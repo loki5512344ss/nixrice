@@ -41,11 +41,18 @@ sudo ./install.sh real            # or force a host
 
 # from the installation ISO — fully automated on the system NVMe
 sudo ./bootstrap.sh /dev/nvme0n1  # ERASES that NVMe, then installs
+
+# OR: click through the official Graphical ISO (Calamares), boot into the
+# installed system, then adopt this config with one command:
+sudo ./adopt.sh
 ```
 
 `bootstrap.sh` accepts **only whole NVMe disks**, partitions them (UEFI or BIOS
 detected automatically), clones this repo, generates `hardware-configuration.nix`,
 enables GRUB and runs the installer. Other disks are never touched.
+
+`adopt.sh` is for a system installed with the graphical installer: it reuses the
+generated hardware config and bootloader, then switches to this flake.
 
 Fish helpers after install:
 
