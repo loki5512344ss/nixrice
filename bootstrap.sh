@@ -128,3 +128,8 @@ NIXRICE_DIR="$REPO" "$REPO/install.sh" --iso
 
 echo "==> done. Remove the USB stick and reboot."
 echo "    Login: loki / nixos — change the password immediately with: passwd"
+echo
+echo "==> disks on this machine (the HDD /storage is NOT mounted by this config):"
+lsblk -f || true
+echo "    To mount it after first boot, add to hosts/real/hardware-configuration.nix:"
+echo '      fileSystems."/storage" = { device = "/dev/disk/by-uuid/<UUID>"; fsType = "<fs>"; };'
