@@ -43,15 +43,16 @@ spawn-at-startup "awww-daemon"
 spawn-at-startup "fish" "-c" "wallpaper"
 
 binds {
-    Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Slash { show-hotkey-overlay; }
 
-    // Mod+W: pick wallpaper via fuzzel -> repaint whole system
-    Mod+W hotkey-overlay-title="Wallpaper picker" {
-        spawn "fish" "-c" "set -l w (fd . ~/Pictures/Wallpapers -e png -e jpg -e webp -e jpeg | fuzzel --dmenu -p 'wallpaper:'); test -n \"$w\"; and wallpaper \"$w\"";
+    // Mod+W: browser; Mod+T: wallpaper picker -> repaint whole system
+    Mod+W hotkey-overlay-title="Browser: firefox" { spawn "firefox"; }
+    Mod+T hotkey-overlay-title="Wallpaper picker" {
+        spawn "fish" "-c" "set -l w (fd . ~/Pictures/Wallpapers -e png -e jpg -e webp -e jpeg -e mp4 -e webm | fuzzel --dmenu -p 'wallpaper:'); test -n \"$w\"; and wallpaper \"$w\"";
     }
 
     // Applications
-    Mod+Return hotkey-overlay-title="Terminal: foot" { spawn "foot"; }  // foot lands in Task 5
+    Mod+Return hotkey-overlay-title="Terminal: foot" { spawn "foot"; }
     Mod+D hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }   // fallback for tap-Super, see header
 
     // Overview / window switcher
@@ -61,8 +62,7 @@ binds {
     // Windows
     Mod+Q repeat=false { close-window; }
     Mod+F { fullscreen-window; }
-    Mod+M { maximize-column; }
-    Mod+T { toggle-window-floating; }
+    Mod+B { toggle-window-floating; }
     Mod+X { switch-focus-between-floating-and-tiling; }
 
     // Focus / move across columns and windows (arrows + vim HJK, no L = lock)
@@ -123,12 +123,8 @@ binds {
     Mod+Shift+9 { move-column-to-workspace 9; }
 
     // Screenshots: grim -> slurp -> satty (~/.local/bin/screenshot)
-    Mod+P       hotkey-overlay-title="Screenshot: area" { spawn "screenshot" "area"; }
-    Mod+Shift+S hotkey-overlay-title="Screenshot: area (Win+Shift+S)" { spawn "screenshot" "area"; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot: area" { spawn "screenshot" "area"; }
     Shift+Print hotkey-overlay-title="Screenshot: fullscreen" { spawn "screenshot" "full"; }
-
-    // Screen recording (wf-recorder toggle)
-    Mod+Shift+R hotkey-overlay-title="Record screen (wf-recorder)" { spawn "record-toggle"; }
 
     // Lock screen
     Mod+L hotkey-overlay-title="Lock (swaylock)" { spawn "swaylock"; }

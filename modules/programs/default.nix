@@ -58,6 +58,7 @@
   fonts.packages = with pkgs; [
     nerd-fonts.fira-code
     noto-fonts-color-emoji
+    noto-fonts-cjk-sans # CJK: китайские/японские/корейские иероглифы
     material-symbols
     liberation_ttf
   ];
