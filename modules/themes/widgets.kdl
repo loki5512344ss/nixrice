@@ -1,0 +1,10 @@
+// Included by modules/themes/default.nix. Niri window-rules cannot pin windows
+// across workspaces; this opens each foot widget as a floating window on its
+// current workspace. Example separate widget windows:
+//     foot --title=cava-widget -- cava
+//     foot --title=peaclock-widget -- peaclock
+//     foot --title=btop-widget -- btop
+window-rule {
+    match app-id="^foot$"
+    open-floating true
+}

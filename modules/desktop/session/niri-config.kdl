@@ -1,0 +1,154 @@
+// niri config for the nixrice VM — port of the owner's bind pattern
+// (niri-keybinds-reference.kdl + the Hyprland super-tap detector), KISS.
+//
+// Deviations from the reference, all version-driven (niri 26.04 = nixpkgs pin):
+// 1. Tap-Super → launcher is NOT possible on 26.04: modifier-only binds
+//    (`Super { release {...} }` / generic-modifier triggers) landed after
+//    v26.04 ("Since: next release" in ref/niri docs, present in clone HEAD,
+//    absent from v26.04's niri-config/src/binds.rs). Per controller ruling:
+//    fuzzel is on Mod+D. When nixpkgs ships niri ≥ 26.07, replace with:
+//        Super { release { spawn "fuzzel"; } }   // tap Super, no other key
+// 2. Mod+D was `switch-preset-column-width` in the reference — it now opens
+//    fuzzel (ruling #1); preset-width is dropped, no replacement (KISS).
+// 3. Mod+L = lock screen (task ruling). In the reference Mod+L was
+//    focus-column-right; vim HJKL now covers left/down/up only, arrows
+//    still cover everything.
+// 4. Mod+Shift+R = record (task ruling; reference had Mod+F11).
+// 5. ashell and polkit-kde-agent autostart via systemd user units (Task 3) —
+//    no spawn-at-startup here. xwayland-satellite is auto-spawned by niri
+//    itself since 25.08 when found in PATH (shipped in session/niri.nix).
+// 6. Mod+Shift+E: ashell 0.12.1 has no IPC to open its settings/power panel
+//    (`ashell msg` verbs don't include it), so a fuzzel dmenu power menu is
+//    used instead of wlogout/ashell-panel.
+// 7. Mod+Tab / Alt+Tab window switching comes from niri's recent-windows
+//    switcher defaults (Since 25.11) — not redefined here. Mod+Grave is
+//    bound to the overview below; general binds shadow the recent-windows
+//    grave default, so no conflict.
+// 8. Win+Space layout switch is xkb (grp:win_space_toggle), not a niri bind.
+// 9. Audio/brightness use pamixer/brightnessctl (no swayosd in this setup).
+
+input {
+    keyboard {
+        xkb {
+            layout "us,ru"
+            options "grp:win_space_toggle"    // Win+Space switches us/ru
+        }
+    }
+}
+
+// Wallpaper daemon; wallpaper.fish talks to it at runtime.
+// The bare `wallpaper` (no args) re-applies the last saved wallpaper and
+// regenerates the matugen palette at login (modules/themes).
+spawn-at-startup "awww-daemon"
+spawn-at-startup "fish" "-c" "wallpaper"
+
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // Mod+W: pick wallpaper via fuzzel -> repaint whole system
+    Mod+W hotkey-overlay-title="Wallpaper picker" {
+        spawn "fish" "-c" "set -l w (fd . ~/Pictures/Wallpapers -e png -e jpg -e webp -e jpeg | fuzzel --dmenu -p 'wallpaper:'); test -n \"$w\"; and wallpaper \"$w\"";
+    }
+
+    // Applications
+    Mod+Return hotkey-overlay-title="Terminal: foot" { spawn "foot"; }  // foot lands in Task 5
+    Mod+D hotkey-overlay-title="Launcher: fuzzel" { spawn "fuzzel"; }   // fallback for tap-Super, see header
+
+    // Overview / window switcher
+    Mod+Grave { toggle-overview; }
+    // Mod+Tab / Alt+Tab: recent-windows switcher (niri default), see header #7
+
+    // Windows
+    Mod+Q repeat=false { close-window; }
+    Mod+F { fullscreen-window; }
+    Mod+M { maximize-column; }
+    Mod+T { toggle-window-floating; }
+    Mod+X { switch-focus-between-floating-and-tiling; }
+
+    // Focus / move across columns and windows (arrows + vim HJK, no L = lock)
+    Mod+Left  { focus-column-left; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Right { focus-column-right; }
+
+    Mod+H { focus-column-left; }
+    Mod+J { focus-window-down; }
+    Mod+K { focus-window-up; }
+
+    Mod+Shift+Left  { move-column-left; }
+    Mod+Shift+Down  { move-window-down; }
+    Mod+Shift+Up    { move-window-up; }
+    Mod+Shift+Right { move-column-right; }
+
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+J { move-window-down; }
+    Mod+Shift+K { move-window-up; }
+
+    Mod+Ctrl+Left  { consume-or-expel-window-left; }
+    Mod+Ctrl+Right { consume-or-expel-window-right; }
+
+    Mod+Home { focus-column-first; }
+    Mod+End  { focus-column-last; }
+
+    // Width/height
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // Workspaces: mouse wheel + number keys
+    Mod+WheelScrollDown      cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp        cooldown-ms=150 { focus-workspace-up; }
+    Mod+Ctrl+WheelScrollDown cooldown-ms=150 { move-column-to-workspace-down; }
+    Mod+Ctrl+WheelScrollUp   cooldown-ms=150 { move-column-to-workspace-up; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+6 { focus-workspace 6; }
+    Mod+7 { focus-workspace 7; }
+    Mod+8 { focus-workspace 8; }
+    Mod+9 { focus-workspace 9; }
+
+    Mod+Shift+1 { move-column-to-workspace 1; }
+    Mod+Shift+2 { move-column-to-workspace 2; }
+    Mod+Shift+3 { move-column-to-workspace 3; }
+    Mod+Shift+4 { move-column-to-workspace 4; }
+    Mod+Shift+5 { move-column-to-workspace 5; }
+    Mod+Shift+6 { move-column-to-workspace 6; }
+    Mod+Shift+7 { move-column-to-workspace 7; }
+    Mod+Shift+8 { move-column-to-workspace 8; }
+    Mod+Shift+9 { move-column-to-workspace 9; }
+
+    // Screenshots: grim -> slurp -> satty (~/.local/bin/screenshot)
+    Mod+P       hotkey-overlay-title="Screenshot: area" { spawn "screenshot" "area"; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot: area (Win+Shift+S)" { spawn "screenshot" "area"; }
+    Shift+Print hotkey-overlay-title="Screenshot: fullscreen" { spawn "screenshot" "full"; }
+
+    // Screen recording (wf-recorder toggle)
+    Mod+Shift+R hotkey-overlay-title="Record screen (wf-recorder)" { spawn "record-toggle"; }
+
+    // Lock screen
+    Mod+L hotkey-overlay-title="Lock (swaylock)" { spawn "swaylock"; }
+
+    // Power menu: ashell 0.12.1 has no IPC to open its panel (header #6),
+    // so pick via fuzzel dmenu.
+    Mod+Shift+E hotkey-overlay-title="Power menu" {
+        spawn "fish" "-c" "set -l choice (printf 'Lock\nLogout\nReboot\nOff\n' | fuzzel --dmenu -p 'Power:'); switch $choice; case Lock; swaylock; case Logout; niri msg action quit --skip-confirmation; case Reboot; systemctl reboot; case Off; systemctl poweroff; end" ;
+    }
+
+    // Quit niri (back to SDDM)
+    Ctrl+Alt+Delete hotkey-overlay-title="Quit niri" { quit; }
+
+    // Audio (pamixer)
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "pamixer" "-i" "5"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "pamixer" "-d" "5"; }
+    XF86AudioMute        allow-when-locked=true { spawn "pamixer" "-t"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "pamixer" "--default-source" "-t"; }
+
+    // Brightness (brightnessctl)
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "+5%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+}

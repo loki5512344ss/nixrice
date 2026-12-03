@@ -1,0 +1,8 @@
+ref/
+result
+result-*
+.direnv/
+*.qcow2
+archive/
+*.zip
+docs/
