@@ -39,11 +39,13 @@ install.sh           # apply config, or install from the ISO
 sudo ./install.sh                 # host detected by hostname (vm|real)
 sudo ./install.sh real            # or force a host
 
-# from the installation ISO
-# 1. partition + mount your disks
-# 2. generate hardware-configuration.nix -> hosts/real/
-# 3. sudo ./install.sh --iso
+# from the installation ISO — fully automated on the system NVMe
+sudo ./bootstrap.sh /dev/nvme0n1  # ERASES that NVMe, then installs
 ```
+
+`bootstrap.sh` accepts **only whole NVMe disks**, partitions them (UEFI or BIOS
+detected automatically), clones this repo, generates `hardware-configuration.nix`,
+enables GRUB and runs the installer. Other disks are never touched.
 
 Fish helpers after install:
 

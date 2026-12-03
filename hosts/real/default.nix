@@ -1,6 +1,7 @@
 { lib, ... }: {
   imports = [
     ./hardware-configuration.nix
+    ./boot.nix
     ./nvidia.nix
     ../../modules/desktop/session/niri.nix
     ../../modules/desktop/session/sddm.nix
@@ -27,14 +28,7 @@
     initialPassword = "nixos";
   };
 
-  # Set this after partitioning: choose the target disk using its verified UUID.
-  # Uncomment and replace the placeholder before installing to the real machine.
-  boot.loader.grub.enable = false;
-  # boot.loader.grub = {
-  #   enable = true;
-  #   device = "/dev/disk/by-uuid/<UUID-диска>";
-  # };
-
+  # Bootloader lives in ./boot.nix (bootstrap.sh rewrites it on install).
   console.keyMap = "us";
   system.stateVersion = "26.05";
 }

@@ -22,8 +22,15 @@ HOST="$(host "${2:-}")"
 
 case "${1:-}" in
     --iso)
+        [ -d /mnt/etc ] || { echo "error: /mnt is not mounted (partition and mount first)" >&2; exit 1; }
+        if grep -q "REPLACE-WITH" "$DIR/hosts/real/hardware-configuration.nix" 2>/dev/null; then
+            echo "error: hardware-configuration.nix still has placeholders" >&2
+            echo "hint: run ./bootstrap.sh /dev/nvmeXnY, or:" >&2
+            echo "      nixos-generate-config --root /mnt && cp /mnt/etc/nixos/hardware-configuration.nix $DIR/hosts/real/" >&2
+            exit 1
+        fi
         echo "==> nixos-install --flake $DIR#$HOST"
-        sudo nixos-install --flake "$DIR#$HOST"
+        sudo nixos-install --flake "$DIR#$HOST" --no-root-passwd
         echo "==> done, reboot"
         ;;
     "")
